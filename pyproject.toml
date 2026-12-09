@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=75,<82"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "financial-time-series-research"
+version = "0.1.0"
+description = "Reproducible financial probability forecasting research"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "numpy>=2.0,<3", "pandas>=2.2,<3", "scipy>=1.14,<2",
+  "scikit-learn>=1.5,<2", "statsmodels>=0.14,<0.15",
+  "matplotlib>=3.9,<4", "jupyter>=1.1,<2", "ipykernel>=6.29,<8",
+  "PyYAML>=6.0,<7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10"]
+docs = ["reportlab>=4,<6", "pypdf>=5,<8", "pillow>=10,<14", "matplotlib>=3.9,<4"]
+
+[tool.setuptools.packages.find]
+include = ["src", "src.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --import-mode=importlib"

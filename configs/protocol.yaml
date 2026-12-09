@@ -1,0 +1,82 @@
+# Frozen methodological specification. No engineering or development overrides.
+schema_version: 1
+instrument: SPY
+empirical_period: {start_year: 1993, start_rule: earliest_available_trading_date, end: '2025-12-31'}
+returns: {definition: dividend_and_split_adjusted_daily_log_return, horizon_trading_days: 1, event: strictly_positive_next_day_return, zero_class: non_positive}
+partitions:
+  basis: target_date
+  initial_training: ['1993-01-01', '2008-12-31']
+  calibration: ['2009-01-01', '2015-12-31']
+  final_testing: ['2016-01-01', '2025-12-31']
+features: [latest_return, mean_5_days, mean_20_days, ewma_volatility]
+information: {features_through: forecast_origin, training_target_no_later_than: forecast_origin, unavailable_features: common_exclusion, genuine_extremes: retain}
+training: {window: expanding, refit: monthly_before_first_target_trading_day, standardization: training_window_only, daily_feature_updates: true, parameters_fixed_between_refits: true}
+historical: {estimator: expanding_positive_return_frequency, update: daily, history: all_available_valid_returns, recalibration: false}
+logistic: {penalty: l2, C: 1, intercept: true, hyperparameter_search: false, class_weighting: false, resampling: false}
+gaussian: {mean: ordinary_least_squares, same_four_predictors: true, hyperparameter_search: false, parameter_uncertainty: false}
+ewma:
+  variance: uncentered_squared_log_returns
+  decay: 0.94
+  initialization: mean_first_20_squared_returns
+  first_forecast: variance_21_given_20
+  reset_at_partitions: false
+  zero_volatility: flag_and_exclude_across_all_models
+  negative_or_nonfinite_variance: validation_or_implementation_failure
+  floor_or_fallback: false
+probability_clipping: {epsilon: 1.0e-12, apply_only_to: [logarithms, log_odds]}
+recalibration:
+  method: two_parameter_logistic
+  regularization: none
+  fit_sample: chronological_out_of_sample_calibration_forecasts
+  models: [L, G]
+  test_updates: false
+  checks: [outcome_class_variation, predictor_identifiability, complete_separation, quasi_complete_separation, finite_parameters, convergence]
+  failure: report_and_stop_corresponding_recalibrated_analysis
+  fallback: none
+alignment:
+  calibration: [H, L, G]
+  testing: [H, L, G, L-Cal, G-Cal]
+  unique_key: [forecast_origin, target_date]
+  eligibility: [finite_features, positive_finite_volatility, valid_forecasts, available_outcomes]
+  document_exclusions: true
+evaluation:
+  primary: mean_log_loss_G_minus_L
+  null_hypothesis: zero_mean_paired_log_loss_difference
+  alternative: two_sided
+  secondary: [G_minus_H, L_minus_H, G-Cal_minus_G, L-Cal_minus_L]
+  supplementary: [brier_score, roc_auc]
+  calibration: [grouped_squared_error, joint_intercept_and_slope, reliability_diagram]
+calibration_bins:
+  count: 5
+  scope: model_specific
+  source: calibration_period_forecasts
+  quantile_interpolation: linear
+  endpoints: [0, 1]
+  inclusion: left_closed_right_open_except_final_closed
+  duplicate_boundaries: collapse
+  constant_forecasts: one_bin
+  empty_bins: zero_error_and_omit_from_diagram
+  freeze_for: [testing, bootstrap]
+bootstrap:
+  method: paired_moving_block
+  replicates: 20000
+  primary_block_length: 20
+  sensitivity_block_lengths: [5, 10, 60]
+  blocks: all_overlapping_consecutive
+  sampling: with_replacement
+  truncate_to: original_eligible_sample_size
+  same_indices_all_models: true
+  recompute: [paired_log_loss_differences, grouped_calibration_errors]
+  refit_models: false
+  refit_recalibrators: false
+  refit_bins: false
+  preserve_indices: true
+inference:
+  interval: percentile
+  primary_confidence: 0.95
+  secondary_confidence: 0.9875
+  secondary_adjustment: bonferroni_four_comparisons
+  two_sided: true
+  calibration_error_intervals: approximate_diagnostic_only
+  full_model_estimation_uncertainty: false
+access: {faculty_authorization_required: true, preliminary_review_required: true, provider_approval_required: true}

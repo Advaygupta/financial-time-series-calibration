@@ -1,0 +1,75 @@
+# Frozen synthetic generation specifications.
+schema_version: 1
+dataset_type: synthetic
+generator_version: '1.0'
+calendar: synthetic_weekdays_not_exchange_sessions
+protocol_override_allowed: false
+datasets:
+  S1:
+    generator: iid_gaussian
+    calendar: synthetic_weekdays
+    start: '1993-01-04'
+    end: '2025-12-31'
+    initial_price: 100.0
+    seed: 42
+    parameters: {mu: 0.0005, sigma: 0.01}
+  S2:
+    generator: ar_garch
+    calendar: synthetic_weekdays
+    start: '1993-01-04'
+    end: '2025-12-31'
+    initial_price: 100.0
+    seed: 43
+    parameters: {mu: 0.0005, phi: 0.10, omega: 0.000002, alpha: 0.08, beta: 0.90}
+  S3.1:
+    generator: handcrafted
+    calendar: synthetic_weekdays
+    start: '2000-01-03'
+    end: '2000-03-27'
+    initial_price: 100.0
+    seed: 0
+    parameters: {kind: known_returns}
+  S3.2:
+    generator: handcrafted
+    calendar: synthetic_weekdays
+    start: '2000-01-03'
+    end: '2000-01-11'
+    initial_price: 100.0
+    seed: 0
+    parameters: {kind: target_signs}
+  S3.3:
+    generator: handcrafted
+    calendar: synthetic_weekdays
+    start: '2000-01-03'
+    end: '2000-03-27'
+    initial_price: 100.0
+    seed: 0
+    parameters: {kind: zero_volatility}
+  S3.6:
+    generator: handcrafted
+    calendar: synthetic_weekdays
+    start: '2000-01-03'
+    end: '2000-01-13'
+    initial_price: 100.0
+    seed: 0
+    parameters: {kind: extreme_valid}
+  S3.8a:
+    generator: handcrafted
+    calendar: synthetic_weekdays
+    start: '2000-01-03'
+    end: '2000-02-17'
+    initial_price: 100.0
+    seed: 0
+    parameters: {kind: future_a}
+  S3.8b:
+    generator: handcrafted
+    calendar: synthetic_weekdays
+    start: '2000-01-03'
+    end: '2000-02-17'
+    initial_price: 100.0
+    seed: 0
+    parameters: {kind: future_b}
+invalid_fixtures:
+  S3.4: [missing_value, omitted_expected_date]
+  S3.5: [duplicate_date, unordered_dates]
+  S3.7: [zero_price, negative_price, nan_price, infinite_price]
